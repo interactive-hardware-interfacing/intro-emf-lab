@@ -33,8 +33,7 @@ and one tab serves several labs. The COMSOL steps in the original handouts map a
 | — | (new) Poynting's theorem in circuits | Energy flow | The flux of S through the resistor's side is exactly I²R and through the capacitor's rim exactly C V dV/dt; slide the surface inward and the power within falls as r². Good for the lecture where displacement current stops being a formula. |
 | 5 (inductors) | (new) Magnetic circuits | Magnetic circuits | The reluctance model next to the field solution of the Inductors tab. Default: a 1 mm gap in 200 mm of μ_r = 2000 iron takes 90 % of NI and holds 90 % of the energy; L = N²/ℛ. The B-vs-NI view with B_sat set shows why gapped inductors carry DC. |
 | — | (new) Vector calculus: gradient, line integrals, path independence | Gradient and line integrals | Draw two paths between the same points in a gradient field (same answer, = V(a) − V(b)), then the same in the swirl (different), then a loop around and away from the wire (2π vs 0). The polar basis at the probe shows F_r and F_φ. |
-| — | (new) Antennas | Why 73 Ω; D against length; array factor, broadside vs end-fire phasing, grating lobes | — |
-
+| — | (new) Antennas | Antennas | Why 73 Ω; D against length; array factor, broadside vs end-fire phasing, grating lobes. |
 | — | (new) Method of images | Images | Plane: F = q²/4πε₀(2d)², σ(0) = −q/2πd², induced total exactly −q. Sphere: q′ = −q a/D at a²/D, induced −q a/D (the rest escapes). Toggle the images layer to show students the fiction inside the conductor next to the real field outside. |
 | — | (new) Lossy lines; waveguides | Lossy lines, Waveguides | Lossy lines: the ripple shrinks toward the generator and |Γ_in| = |Γ_L|e^{−2αl}; the distortionless preset shows v_p flat. Waveguides: WR-90 at 10 GHz gives β = 158.2 rad/m, λ_g = 39.7 mm, Z_TE = 499 Ω, bounce angle 41°; drop f below 6.56 GHz and the field becomes evanescent. |
 | — | (new) Smith chart and matching | Smith chart | The default load 60 − j80 Ω on 50 Ω is the standard single-stub example: d = 0.110 λ / 0.259 λ, stub 0.095 λ (short) / 0.345 λ (open) for the first. The z_in-along-the-line view shows why a λ/4 transformer must sit at a V max or min. |
@@ -68,13 +67,12 @@ values yourself and lock the link; the student sees the field but not the contro
 - Every view is reproducible from its URL ("Share link"). Ask students to paste the link
   next to any number they report.
 - Exported files are named with the semester tag (`capacitors-field.fall-2026.csv`), and
-  the tag is in the page footer. The tag points at a git tag of the same name.
+  the tag is in the page footer.
 - `bench/golden.json` freezes the handout numbers (table above). The test suite fails if a
   code change moves one of them by more than 0.5%, so a graded number cannot drift silently.
 
-At the start of a term: set `SEMESTER` in `app/version.js`, run `npm run freeze`, commit,
-tag (`git tag -a spring-2027 -m "Spring 2027" && git push --tags`). The README has the same
-three steps.
+At the start of a term: set `SEMESTER` in `app/version.js`, run `npm run freeze` and commit.
+The README has the same three steps.
 
 ## Limits worth telling students
 

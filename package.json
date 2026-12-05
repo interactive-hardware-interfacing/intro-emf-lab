@@ -14,5 +14,5 @@
     "core:pull": "git subtree pull --prefix=core https://github.com/interactive-hardware-interfacing/em-core.git main --squash",
     "fuzz": "node bench/fuzz.mjs"
   },
-  "license": "MIT"
+  "license": "GPL-2.0-only"
 }

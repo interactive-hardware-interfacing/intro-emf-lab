@@ -1,6 +1,6 @@
 // The Hertzian (short) dipole: the exact fields of an oscillating current element I0 dl along
 // z at the origin, their near- and far-field parts, the instantaneous field lines as contours
-// of the stream function r sinθ H_φ, the radiation pattern, radiation resistance and power.
+// of the stream function r sinθ H_φ/j, the radiation pattern, radiation resistance and power.
 // Phasors are [re, im] with e^{jωt} understood; spherical coordinates (r, θ) about the z axis.
 
 import { PI } from './constants.js';

@@ -1,11 +1,11 @@
 // Magnetic circuits: the reluctance model of a core with an air gap and a winding of N turns
 // carrying I. Each leg is a reluctance ℛ = l/(μA); the gap dominates; fringing widens the gap's
-// effective area; a saturating core (the same μ(B) law as the Inductors tab) makes ℛ_core
+// effective area; a saturating core (an arctan μ(B) law; the Inductors tab uses a tanh curve) makes ℛ_core
 // depend on the flux, solved by bisection. Closed form.
 //   NI = Φ (ℛ_core + ℛ_gap),  B = Φ/A,  L = N²/ℛ_total = NΦ/I,  W = ½LI² (linear; saturating core: W_core = ∫H dB per volume),
 //   energy split: W_gap/W = ℛ_gap/ℛ_total,  gap force F = B_gap² A_gap/(2μ₀) (pull on the pole faces)
 //   fringing (simple rule): A_gap = (w + g)(d + g) for a rectangular section w × d
-//   saturation: B = μ₀ H + (2 B_sat/π) atan(π (μ_i − 1) μ₀ H /(2 B_sat))  (from axisym.js's model)
+//   saturation: B = μ₀ H + (2 B_sat/π) atan(π (μ_i − 1) μ₀ H /(2 B_sat))  (axisym.js uses a tanh curve instead)
 import { PI, MU0 } from './constants.js';
 
 /** B(H) of the core material: linear μ_r, or the saturating law with initial μ_i and B_sat. */

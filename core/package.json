@@ -5,19 +5,41 @@
   "type": "module",
   "main": "relax2d.js",
   "exports": {
+    "./ampere.js": "./ampere.js",
     "./analytic.js": "./analytic.js",
+    "./antennas.js": "./antennas.js",
     "./axisym.js": "./axisym.js",
+    "./charged-bodies.js": "./charged-bodies.js",
     "./constants.js": "./constants.js",
+    "./coupled.js": "./coupled.js",
+    "./dielectrics.js": "./dielectrics.js",
+    "./dipole.js": "./dipole.js",
     "./eddy.js": "./eddy.js",
+    "./faraday.js": "./faraday.js",
     "./fdtd2d.js": "./fdtd2d.js",
+    "./filters.js": "./filters.js",
     "./grid.js": "./grid.js",
+    "./images.js": "./images.js",
+    "./lorentz.js": "./lorentz.js",
+    "./lossyline.js": "./lossyline.js",
+    "./magcircuit.js": "./magcircuit.js",
+    "./oblique.js": "./oblique.js",
+    "./operators.js": "./operators.js",
+    "./planewave.js": "./planewave.js",
+    "./poynting.js": "./poynting.js",
+    "./radiation.js": "./radiation.js",
     "./relax2d.js": "./relax2d.js",
-    "./render.js": "./render.js"
+    "./render.js": "./render.js",
+    "./smith.js": "./smith.js",
+    "./solenoid.js": "./solenoid.js",
+    "./tline.js": "./tline.js",
+    "./vectorcalc.js": "./vectorcalc.js",
+    "./waveguide.js": "./waveguide.js"
   },
   "files": ["*.js", "test", "README.md", "LICENSE"],
   "scripts": {
     "test": "node test/run.js"
   },
   "repository": "github:interactive-hardware-interfacing/em-core",
-  "license": "MIT"
+  "license": "GPL-2.0-only"
 }

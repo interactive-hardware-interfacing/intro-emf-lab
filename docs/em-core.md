@@ -35,7 +35,7 @@ repo's history gets one commit per sync. Tag em-core releases independently
 
 ## Tests
 
-`core/test/run.js` is em-core's runner (121 checks, `npm test` inside `core/`); the same
+`core/test/run.js` is em-core's runner (`npm test` inside `core/`); the same
 check functions are imported by `bench/run.js` here, which adds the app-layer checks and the
 golden files. A change to the numerics therefore runs under both runners.
 

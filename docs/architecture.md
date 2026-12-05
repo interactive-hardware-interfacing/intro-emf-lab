@@ -77,8 +77,9 @@ accessible name: a `ui.field` label does it; bare inputs in a grid row need `ari
 3. Add `TAB_INFO.<id>` in `app/about.js` (what / shows / lookFor) and `EQUATIONS.<id>` in
    `app/equations.js`. Every scalar/vector/contour layer with an `eq` key must resolve to an
    entry there; `bench/app.js` lints this and renders every TeX string in KaTeX.
-4. Put the physics checks in `bench/` (a new file exporting `xChecks(check)` called from
-   `run.js`, or a block in `app.js`). New modules under `app/` and `core/` are parsed
+4. Put the physics checks in `core/test/` (a new file exporting `xChecks(check)`, called
+   from both `core/test/run.js` and `bench/run.js`) and the app-layer checks in a block in
+   `bench/app.js`. New modules under `app/` and `core/` are parsed
    automatically.
 5. `npm test` and `npm run smoke` must pass. The smoke test also round-trips the tab's URL
    state and checks every control for an accessible name.
@@ -148,7 +149,7 @@ control that changes the picture must be in `getState()`, so the share link repr
 - `core/smith.js`: `gammaOf`, `zOf`, `yOf`, `swrOf`, `moveToward`, `zinAt`, `extremaOf`, `quarterWave`, `singleStub` (the g = 1 crossing solved in closed form: cos φ = |Γ_y|), `rCircle`/`xCircle` for drawing.
 - `core/oblique.js`: `snell`, `fresnel` (both polarisations, cos θt = −j√(…) past critical so the transmitted wave decays), `specialAngles`, `sweep`, `evanescentDepth`, `fieldAt` (E_y for ⊥, H_y for ∥, with H_r = −Γ∥ H_i), `wavelengths`.
 - `core/radiation.js`: `wavenumber`, `hertzFields` (exact phasors), `farFields`, `instantaneous`, `streamPsi`
-  (r sinθ H_φ; its level curves are the instantaneous E lines, from ∇×H = ε ∂E/∂t), `poyntingAvg`, `radiation`
+  (r sinθ H_φ/j; its level curves are the instantaneous E lines, from ∇×H = ε ∂E/∂t), `poyntingAvg`, `radiation`
   (R_rad exact and 80π² form, P_rad, directivity), `pattern`, `nearFarBoundary`. The Radiation tab re-evaluates
   the closed form on a 161² grid at each animation step; nothing is solved.
 - `AxisymMag`: magnetostatics for ψ = rA_φ with coefficient 1/(μ r) on faces, `B()`,

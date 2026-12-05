@@ -30,11 +30,10 @@ build step. The solvers never touch the DOM, so everything runs under node as we
 | `poynting.js` | Energy flow: DC resistor and charging capacitor in closed form (E_z, H_φ, S_r on the (r, z) plane), I²R and C V dV/dt through the surfaces, power within a coaxial radius |
 | `magcircuit.js` | Magnetic circuit: core B(H) law (linear or saturating), reluctances with optional fringing, flux by closed form or bisection, B and H in core and gap, L, energy split, pole-face force, sweeps of B against NI and L against gap |
 | `vectorcalc.js` | Scalar fields with analytic gradients; vector fields (gradient fields plus swirl, shear, wire); line integral along a polyline (midpoint rule), path length, circulation around a circle, numeric gradient, polar and spherical unit vectors, components in the polar basis |
-| `antennas.js` | finite dipole F(θ), P, D, R_rad, R_in, HPBW, main-lobe direction by Simpson; two-element array factor, array directivity, isotropic-pair directivity, E/H cuts | λ/2: 73.1 Ω, D 1.64, 78°; short dipole D → 1.5, R_in → 20π²(L/λ)²; full wave D 2.41; 1.5 λ lobe at 42.6°, D 2.23; isotropic pairs exactly 2 |
-
+| `antennas.js` | Finite dipole F(θ), P, D, R_rad, R_in, HPBW, main-lobe direction by Simpson; two-element array factor, array directivity, isotropic-pair directivity, E/H cuts |
 | `smith.js` | Smith chart arithmetic: Γ ↔ z, y, SWR, rotation toward the generator, V max/min positions, quarter-wave transformer, single shunt stub (both solutions, open and short), chart circle geometry |
 | `oblique.js` | Oblique incidence on a plane boundary: Snell, Fresnel Γ and τ for both polarisations (complex past the critical angle), Brewster and critical angles, evanescent depth, the instantaneous out-of-plane field |
-| `radiation.js` | Hertzian dipole: exact phasors (E_r, E_θ, H_φ), far-field forms, instantaneous fields, the stream function r sinθ H_φ whose contours are the E lines, time-average Poynting, R_rad, P_rad, directivity |
+| `radiation.js` | Hertzian dipole: exact phasors (E_r, E_θ, H_φ), far-field forms, instantaneous fields, the stream function r sinθ H_φ/j whose contours are the E lines, time-average Poynting, R_rad, P_rad, directivity |
 | `eddy.js` | `AxisymEddy`: frequency-domain eddy currents (complex ψ), skin depth, J_eddy, power, coil impedance; the long-cylinder Bessel reference |
 | `fdtd2d.js` | `FDTD2D`: 2-D TMz Yee FDTD with per-cell ε_r/σ/PEC, point and line sources, CPML or Mur open walls |
 | `render.js` | Canvas drawing: colour maps, scalar fields, quiver, streamlines, marching-squares contours, colour bar, `Viewport` |
@@ -88,9 +87,16 @@ balance and reflected impedance; `test/radiation.js` checks the far-field impeda
 near field, that the power through a sphere is independent of its radius and equals ½I₀²R_rad, the two R_rad forms, the
 sin²θ pattern and the periodicity of the instantaneous fields.
 
+The later modules each have a file of the same kind, checking their closed forms against
+textbook values and brute-force integrals: `test/oblique.js`, `test/smith.js`,
+`test/antennas.js`, `test/charged-bodies.js`, `test/images.js`, `test/dipole.js`,
+`test/lossy-waveguide.js` (lossy lines and waveguides), `test/poynting.js`,
+`test/magcircuit.js` and `test/vectorcalc.js`.
+
 ## In intro-EMF-lab
 
 The site vendors this package as a `git subtree` at `core/`, so it works offline and with no
 build step. See that repository's `docs/em-core.md` for the sync commands.
 
-MIT licence.
+Copyright (c) 2026 L. Linkous and the Interactive Hardware Interfacing project. Licensed
+under the GNU General Public License, version 2 only (GPL-2.0-only); see `LICENSE`.

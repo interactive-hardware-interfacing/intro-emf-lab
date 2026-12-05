@@ -273,7 +273,7 @@ export const EQUATIONS = {
     ],
     layers: {
       Ey: { tex: String.raw`E_y(x, z, t) = \sin\frac{\pi x}{a}\cos(\omega t - \beta z)`, note: 'Zero on both side walls, maximum in the middle; the pattern slides at v_p.' },
-      H: { tex: String.raw`\mathbf{H} = (H_x, H_z) \text{ in the plane}`, note: 'Closed loops of H around the E_y maxima, lying in the x–z plane.' },
+      H: { tex: String.raw`\mathbf{H} = (H_x, H_z) \text{ in the plane}`, note: 'Closed loops of H in the x–z plane, centred on the zeros of E_y between its maxima.' },
       rays: { tex: String.raw`\theta = \arccos(\beta/k)`, note: 'The rays steepen toward 90° as f → f_c: the wave then just bounces across and gets nowhere (v_g → 0).' },
     },
     solver: { tex: String.raw`\text{closed form on a } 161^2 \text{ grid}`, note: 'Air-filled, perfectly conducting walls.' },
@@ -301,7 +301,7 @@ export const EQUATIONS = {
       { title: 'Ampère around the core', tex: String.raw`\oint \mathbf{H}\cdot d\mathbf{l} = NI = H_c l_c + H_g g` },
       { title: 'Reluctance', tex: String.raw`\mathcal{R} = \frac{l}{\mu A}, \qquad NI = \Phi\,(\mathcal{R}_c + \mathcal{R}_g), \qquad B = \Phi/A` },
       { title: 'Inductance and energy', tex: String.raw`L = \frac{N\Phi}{I} = \frac{N^2}{\mathcal{R}_c + \mathcal{R}_g}, \qquad W = \tfrac{1}{2}LI^2, \qquad \frac{W_g}{W} = \frac{\mathcal{R}_g}{\mathcal{R}_c + \mathcal{R}_g}` },
-      { title: 'Force on the pole faces', tex: String.raw`F = \frac{B_g^2 A_g}{2\mu_0} = \left.\frac{\partial W}{\partial g}\right|_\Phi` },
+      { title: 'Force on the pole faces', tex: String.raw`F_g = -\left.\frac{\partial W}{\partial g}\right|_\Phi = -\frac{B_g^2 A_g}{2\mu_0}`, note: 'Negative: the force acts to close the gap. Its magnitude is the pull on the pole faces.' },
       { title: 'Fringing (simple rule)', tex: String.raw`A_g \approx (w + g)(d + g)` },
       { title: 'Saturating core', tex: String.raw`B = \mu_0 H + \frac{2B_{\text{sat}}}{\pi}\arctan\frac{\pi(\mu_i - 1)\mu_0 H}{2B_{\text{sat}}}` },
     ],
@@ -424,7 +424,7 @@ export const EQUATIONS = {
       { title: 'Ampere (static)', tex: MAXWELL_STATIC.ampere },
       { title: 'No monopoles', tex: MAXWELL.gaussB },
       { title: 'Infinite straight wire', tex: String.raw`\mathbf{B} = \frac{\mu_0 I}{2\pi r}\,\hat{\boldsymbol{\phi}}` },
-      { title: 'Infinite sheet current', tex: String.raw`\mathbf{B} = \frac{\mu_0 K}{2}\,\hat{\mathbf{n}} \times \hat{\mathbf{K}}` },
+      { title: 'Infinite sheet current', tex: String.raw`\mathbf{B} = \frac{\mu_0 K}{2}\,\hat{\mathbf{K}} \times \hat{\mathbf{n}}`, note: 'n̂ is the unit normal pointing from the sheet to the field point.' },
     ],
     layers: {
       B: { tex: String.raw`\mathbf{B}(\mathbf{r}) = \sum_k \frac{\mu_0 I_k}{2\pi}\frac{\hat{\mathbf{z}} \times (\mathbf{r}-\mathbf{r}_k)}{|\mathbf{r}-\mathbf{r}_k|^2}` },
@@ -497,7 +497,7 @@ export const EQUATIONS = {
       { title: 'Per-unit-length parameters', tex: String.raw`C' = \frac{\lambda}{V}, \qquad L' = \frac{\Phi'}{I}, \qquad L'C' = \mu\varepsilon \ \text{(any TEM line)}` },
       { title: 'Characteristic impedance and velocity', tex: String.raw`Z_0 = \sqrt{\frac{L'}{C'}}, \qquad v = \frac{1}{\sqrt{L'C'}} = \frac{c}{\sqrt{\varepsilon_r}}` },
       { title: 'Coaxial line', tex: String.raw`C' = \frac{2\pi\varepsilon}{\ln(b/a)}, \qquad L' = \frac{\mu_0}{2\pi}\ln\frac{b}{a}, \qquad Z_0 = \frac{60\,\Omega}{\sqrt{\varepsilon_r}}\ln\frac{b}{a}` },
-      { title: 'Twin-lead (two wires, exact)', tex: String.raw`C' = \frac{\pi\varepsilon}{\cosh^{-1}(d/2a)}, \qquad Z_0 = \frac{120\,\Omega}{\sqrt{\varepsilon_r}}\cosh^{-1}\frac{d}{2a}` },
+      { title: 'Twin-lead (two wires of radius a, centres d apart; exact)', tex: String.raw`C' = \frac{\pi\varepsilon}{\cosh^{-1}(d/2a)}, \qquad Z_0 = \frac{120\,\Omega}{\sqrt{\varepsilon_r}}\cosh^{-1}\frac{d}{2a}` },
       { title: 'Parallel plates (ideal)', tex: String.raw`C' \approx \frac{\varepsilon w}{d}, \qquad Z_0 \approx \frac{d}{w}\sqrt{\frac{\mu}{\varepsilon}}` },
     ],
     layers: {
@@ -511,7 +511,7 @@ export const EQUATIONS = {
   eddy: {
     governing: [
       { title: 'Quasi-static Maxwell (no displacement current)', tex: String.raw`\nabla\times\mathbf{H} = \mathbf{J}_s + \mathbf{J}_e, \qquad \nabla\times\mathbf{E} = -\frac{\partial\mathbf{B}}{\partial t}, \qquad \mathbf{J}_e = \sigma\mathbf{E} = -\sigma\frac{\partial\mathbf{A}}{\partial t}` },
-      { title: 'Magnetic diffusion for the phasor ψ = rA_φ', tex: String.raw`\frac{\partial}{\partial r}\!\left(\frac{1}{\mu r}\frac{\partial\psi}{\partial r}\right) + \frac{\partial}{\partial z}\!\left(\frac{1}{\mu r}\frac{\partial\psi}{\partial z}\right) = -\mu_0 J_s + \frac{j\omega\sigma}{r}\,\psi` },
+      { title: 'Magnetic diffusion for the phasor ψ = rA_φ', tex: String.raw`\frac{\partial}{\partial r}\!\left(\frac{1}{\mu_r r}\frac{\partial\psi}{\partial r}\right) + \frac{\partial}{\partial z}\!\left(\frac{1}{\mu_r r}\frac{\partial\psi}{\partial z}\right) = -\mu_0 J_s + \frac{j\omega\sigma\mu_0}{r}\,\psi` },
       { title: 'Skin depth', tex: String.raw`\delta = \sqrt{\frac{2}{\omega\mu\sigma}}` },
       { title: 'Coil impedance from the complex flux linkage', tex: String.raw`\Lambda = \frac{1}{I}\int \mathbf{J}_s\cdot\mathbf{A}\,dv, \qquad Z = \frac{j\omega\Lambda}{I} = R_\text{eddy} + j\omega L` },
       { title: 'Long cylinder in a uniform axial field (reference)', tex: String.raw`\frac{B_z(r)}{B_0} = \frac{J_0(\alpha r)}{J_0(\alpha a)}, \qquad \alpha = \frac{1-j}{\delta}` },

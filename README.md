@@ -9,6 +9,9 @@ Live site: https://interactive-hardware-interfacing.github.io/intro-emf-lab/
 
 ## Tabs
 
+Rows follow the tab bar: Electrostatics, Currents & circuits, Magnetostatics, Induction,
+Waves, Tools.
+
 | Tab | What it shows | Method |
 | --- | --- | --- |
 | Point charges | V, E, field lines of up to four charges; a Randomize puzzle mode | Coulomb superposition |
@@ -23,31 +26,30 @@ Live site: https://interactive-hardware-interfacing.github.io/intro-emf-lab/
 | Capacitors | Disk capacitor, three-layer dielectric, C from Gauss and from energy, sweeps, axis plots | Gauss–Seidel in (r, z) |
 | Dielectrics | Parallel plates with up to four dielectrics, layered (same D, series) or side by side (same E, parallel) or tilted; free and bound charge face by face; hold V or hold Q; slab force from dC/dx | Gauss–Seidel in (x, y) |
 | Conduction (J) | Steady current between electrodes, J = σE, current through a cut, R | Gauss–Seidel in (r, z) |
-| Transmission lines | C′, L′, Z₀, v of coax, twin-lead, parallel plates, with a numeric check | Closed form + Gauss–Seidel |
-| Line waves | A terminated line: Γ, VSWR, standing-wave envelopes with the forward and reflected waves animated, Z_in along the line, the step bounce diagram and V(z, t); Z₀ and v from the Transmission lines tab | Closed form (lossless line) |
-| Lossy lines | R′, L′, G′, C′ to γ = α + jβ and complex Z₀; attenuation; the distortionless condition; dispersion of v_p and v_g; the standing wave on a lossy terminated line and the power lost along it | Closed form |
-| Waveguides | Rectangular guide: TE10 fields animated with the bouncing-wave picture, the cutoff of every mode, the dispersion diagram with v_p > c > v_g, λ_g and Z_TE | Closed form |
-| Smith chart | The chart drawn live: Γ ↔ z, the SWR circle, moving toward the generator, admittance, quarter-wave and single-stub matching worked on the chart | Closed form |
-| Plane waves | The uniform plane wave in closed form: E and H along z animated, lossy media and skin depth, normal incidence on a second medium (Γ, τ, standing wave, decay), polarization | Closed form |
-| Oblique incidence | A plane wave on a boundary at an angle: Snell, Fresnel for both polarisations against angle, Brewster, critical angle, total internal reflection with the evanescent tail; the field animated | Closed form |
-| Radiation | The Hertzian dipole in closed form: the exact fields animated with the E lines pinching off into closed loops, near vs far field along a radius (1/r³, 1/r², 1/r), the sin²θ pattern, R_rad and P_rad | Closed form |
+| Energy flow | Poynting's vector in a DC resistor (flux I²R through its side) and in a charging capacitor (flux d(½CV²)/dt through its rim, carried by the displacement current's H); a coaxial surface you slide | Closed form |
+| Filters | RC and series-RLC filters as impedance dividers: Bode plots, waveforms and energy exchange at a drive frequency, step response, the real capacitor (ESR, ESL, f_SR); C and L pulled from the field tabs; Q·V_in against breakdown | Closed form (handout §6) |
 | Magnetic fields | Line currents and a sheet current; a Randomize puzzle mode | Biot–Savart closed forms |
 | Ampère's law | A draggable Amperian loop with B·t̂ painted segment by segment and summed against μ₀ I_enc; wires, thick wire, coax, sheet, solenoid and toroid cross-sections | Closed forms + midpoint sum |
 | Solenoids | A solenoid built from its turns: B along the axis vs μ₀nI and the finite-sheet formula, the ends, discrete turns vs the ideal sheet, a single loop, Helmholtz and anti-Helmholtz pairs; exact field lines | Biot–Savart loop field (elliptic integrals) |
 | Charges in fields | The Lorentz force: a particle tracer (cyclotron circles, E×B cycloid, velocity selector, mass spectrometer, parabola), the Hall effect, the force between wires, torque on a loop | Boris pusher + closed forms |
 | Inductors | Solenoid or ring sensor with a permeable object; optional saturating core μ(B); L from flux linkage and energy | Gauss–Seidel for ψ = rA_φ |
-| Gradient and line integrals | A scalar field and its gradient, a path you draw, the running ∫F·dl against V(a) − V(b) for gradient fields and the circulation for swirls and the wire field, the polar unit vectors at the probe | Closed form + quadrature |
-| Div and curl | Divergence as flux per area through a shrinking box and curl as circulation per area around a shrinking loop, at the probe, on a library of 2-D fields (linear with coefficients, line source, vortex, dipole, swirl, bump) | Closed forms + midpoint sums |
 | Magnetic circuits | A core with an air gap as a circuit of reluctances: NI = Φ Σℛ, B in core and gap, L = N²/ℛ, energy and force in the gap, fringing, saturation, L against gap | Closed form |
-| Sandbox | Paint conductors, dielectrics and charge; watch the neighbour average converge; Gauss paths | Gauss–Seidel (Laplace / Poisson) |
 | Faraday's law | ε = −dΦ/dt animated: a bar on rails (driven or coasting with magnetic braking), a loop through a field region, a loop in a changing B, a generator; Lenz, force, power balance | Closed form |
 | Coupled coils | Two coaxial coils: M by the filament sum, k, the field line that grazes the second coil, M and k against offset, transformer action with an open or loaded secondary | Closed form (Maxwell filaments, Nagaoka) |
 | Eddy currents | A conductor in an AC coil: skin depth, induced currents, field phase, coil R + jωL vs frequency, animated cycle | Complex Gauss–Seidel for ψ = rA_φ (quasi-static) |
-| Energy flow | Poynting's vector in a DC resistor (flux I²R through its side) and in a charging capacitor (flux d(½CV²)/dt through its rim, carried by the displacement current's H); a coaxial surface you slide | Closed form |
-| Filters | RC and series-RLC filters as impedance dividers: Bode plots, waveforms and energy exchange at a drive frequency, step response, the real capacitor (ESR, ESL, f_SR); C and L pulled from the field tabs; Q·V_in against breakdown | Closed form (handout §6) |
-| Antennas | Finite dipole of any length: pattern, directivity, R_rad, R_in, beamwidth and main-lobe direction, all by quadrature; two dipoles as an array with the array factor, pattern multiplication, broadside, end-fire and grating-lobe presets. | closed form + quadrature |
-
+| Transmission lines | C′, L′, Z₀, v of coax, twin-lead, parallel plates, with a numeric check | Closed form + Gauss–Seidel |
+| Line waves | A terminated line: Γ, VSWR, standing-wave envelopes with the forward and reflected waves animated, Z_in along the line, the step bounce diagram and V(z, t); Z₀ and v from the Transmission lines tab | Closed form (lossless line) |
+| Lossy lines | R′, L′, G′, C′ to γ = α + jβ and complex Z₀; attenuation; the distortionless condition; dispersion of v_p and v_g; the standing wave on a lossy terminated line and the power lost along it | Closed form |
+| Smith chart | The chart drawn live: Γ ↔ z, the SWR circle, moving toward the generator, admittance, quarter-wave and single-stub matching worked on the chart | Closed form |
+| Plane waves | The uniform plane wave in closed form: E and H along z animated, lossy media and skin depth, normal incidence on a second medium (Γ, τ, standing wave, decay), polarization | Closed form |
+| Oblique incidence | A plane wave on a boundary at an angle: Snell, Fresnel for both polarisations against angle, Brewster, critical angle, total internal reflection with the evanescent tail; the field animated | Closed form |
+| Waveguides | Rectangular guide: TE10 fields animated with the bouncing-wave picture, the cutoff of every mode, the dispersion diagram with v_p > c > v_g, λ_g and Z_TE | Closed form |
+| Radiation | The Hertzian dipole in closed form: the exact fields animated with the E lines pinching off into closed loops, near vs far field along a radius (1/r³, 1/r², 1/r), the sin²θ pattern, R_rad and P_rad | Closed form |
+| Antennas | Finite dipole of any length: pattern, directivity, R_rad, R_in, beamwidth and main-lobe direction, all by quadrature; two dipoles as an array with the array factor, pattern multiplication, broadside, end-fire and grating-lobe presets | Closed form + quadrature |
 | Time-varying | 2-D FDTD with ∂D/∂t on: pulse, slab, slit, lens, waveguide; paint; Ez(t) at the probe; PML or Mur walls | Yee FDTD (TMz) |
+| Gradient and line integrals | A scalar field and its gradient, a path you draw, the running ∫F·dl against V(a) − V(b) for gradient fields and the circulation for swirls and the wire field, the polar unit vectors at the probe | Closed form + quadrature |
+| Div and curl | Divergence as flux per area through a shrinking box and curl as circulation per area around a shrinking loop, at the probe, on a library of 2-D fields (linear with coefficients, line source, vortex, dipole, swirl, bump) | Closed forms + midpoint sums |
+| Sandbox | Paint conductors, dielectrics and charge; watch the neighbour average converge; Gauss paths | Gauss–Seidel (Laplace / Poisson) |
 | About | Per-tab descriptions, how the numbers are computed, every equation | — |
 
 Every number a student can read is reproducible from the page URL ("Share link").
@@ -68,7 +70,7 @@ app/
   cutplane.js           XY / XZ / YZ cut-plane control for closed-form 3D fields
   mirror.js             mirror a half-plane (r, z) grid into a full cross-section
   solverclient.js       promise wrapper around the worker for run-to-convergence tabs
-  workers/relax-worker.js   the solvers off the main thread (cartesian, axisym, axisym-mag, fdtd)
+  workers/relax-worker.js   the solvers off the main thread (cartesian, axisym, axisym-mag, axisym-eddy, fdtd)
   tabs/                 one module per tab; tabs/index.js is the registry
 core/                   em-core: the numerics, no DOM; a git subtree of github.com/interactive-hardware-interfacing/em-core (docs/em-core.md)
   constants.js          eps0, mu0
@@ -86,8 +88,7 @@ core/                   em-core: the numerics, no DOM; a git subtree of github.c
   planewave.js          medium parameters (γ, η, δ, loss tangent), normal-incidence Fresnel, E and H along z, Poynting flux, polarization
   operators.js          2-D field library with closed-form div and curl; box flux and loop circulation; central differences
   coupled.js            coil turns, mutual inductance by the filament sum, Nagaoka/ring self-inductance, coupling, the transformer in phasors
-  antennas.js        finite-dipole pattern/figures, two-element array factor and directivity (closed form + Simpson)
-
+  antennas.js           finite-dipole pattern/figures, two-element array factor and directivity (closed form + Simpson)
   vectorcalc.js         scalar/vector field library, gradients, line integrals along polylines, circulation, polar unit vectors
   magcircuit.js         magnetic circuit: reluctances, flux, B, H, L, energy split, gap force, saturation by bisection, sweeps
   poynting.js           energy flow: resistor and charging-capacitor fields, S, power through coaxial surfaces
@@ -135,23 +136,33 @@ npm run smoke     # headless Chromium; needs: npm install --no-save playwright &
 npm run fuzz      # same setup; ~10 min; optional tab ids as arguments
 ```
 
-The bench covers every closed form against textbook results, each solver against problems
-with known answers (including the exact layered capacitor, the saturating rod, Nagaoka at two
-resolutions, the thick-winding filament sum, FDTD reflection coefficients and wall
-absorption, the eddy-current Bessel solution, the two-dielectric series and parallel shares and
-the slab-force slope, every Ampère source against its textbook field and ∮B·dl against μ₀I_enc
-for loops off the symmetry, the loop field against brute-force Biot–Savart and the solenoid
-against the finite-sheet formula, the filter numbers of handout Examples 6.1–6.3), discrete identities, the worker protocol, URL
-state, the Sandbox geometry encoding, mirroring, CSV alignment, tab/equation/DOM contracts,
-a KaTeX render of every equation, a parse of every module, and golden files:
-`bench/golden.json` freezes the numbers quoted in the handouts to 0.5%. If a solver change
-is meant to move one of them, run `npm run freeze` and say so in the commit.
+The bench (`npm test`) covers:
 
-The smoke test opens every tab and view, round-trips a perturbed URL on every tab, checks
-randomize-on-load, requires an accessible name on every control, checks the assignment lock
-and the semester tag on every download, and checks the 900 px layout for overflow; it fails
-on any console error. The GitHub Action runs both and refuses
-to deploy if either fails.
+- every closed form against textbook results;
+- each solver against problems with known answers: the exact layered capacitor, the
+  saturating rod, Nagaoka at two resolutions, the thick-winding filament sum, FDTD reflection
+  coefficients and wall absorption, the eddy-current Bessel solution;
+- the Dielectrics builder: two-dielectric series and parallel shares and the slab-force slope;
+- Ampère: every source against its textbook field, and ∮B·dl against μ₀I_enc for loops off
+  the symmetry;
+- Solenoids: the loop field against brute-force Biot–Savart and the solenoid against the
+  finite-sheet formula;
+- Filters: the numbers of handout Examples 6.1–6.3;
+- the app layer: discrete identities, the worker protocol, URL state, the Sandbox geometry
+  encoding, mirroring, CSV alignment, tab/equation/DOM contracts, a KaTeX render of every
+  equation and a parse of every module;
+- golden files: `bench/golden.json` freezes the numbers quoted in the handouts to 0.5%. If a
+  solver change is meant to move one of them, run `npm run freeze` and say so in the commit.
+
+The smoke test (`npm run smoke`):
+
+- opens every tab and view and fails on any console error;
+- round-trips a perturbed URL on every tab and checks randomize-on-load;
+- requires an accessible name on every control;
+- checks the assignment lock and the semester tag on every download;
+- checks the 900 px layout for overflow.
+
+The GitHub Action runs both and refuses to deploy if either fails.
 
 ## Conventions
 
@@ -169,9 +180,9 @@ on the About page, and every exported file carries it in its name
 
 1. Set `SEMESTER` in `app/version.js`.
 2. Re-freeze the handout numbers: `npm run freeze` (writes `bench/golden.json` with the tag).
-3. Commit, then tag and push: `git tag -a fall-2026 -m "Fall 2026" && git push --tags`.
+3. Commit.
 
-A student's number can then be reproduced by checking out the tag named in their file.
+The tag in a student's file name says which semester's build produced the number.
 
 ## Assignment links
 
@@ -180,3 +191,9 @@ current view with `lock=1`: the tab bar and the control panel are hidden, so the
 sees the problem exactly as set and can only probe, switch layers and export. An optional
 note (`note=`) is shown in a banner at the top. "Open full controls" in the banner lifts
 the lock. See `docs/instructor-guide.md`.
+
+## Licence
+
+Copyright (c) 2026 L. Linkous and the Interactive Hardware Interfacing project. Licensed
+under the GNU General Public License, version 2 only (GPL-2.0-only); see `LICENSE`. The
+vendored KaTeX in `vendor/katex/` keeps its own MIT licence (`vendor/katex/LICENSE`).
