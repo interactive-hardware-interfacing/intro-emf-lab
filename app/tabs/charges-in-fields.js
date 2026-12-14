@@ -371,8 +371,7 @@ export default {
       const lab = ui.el('div', 'hint', `θ between m and B: ${p.theta}°`); const sl = ui.range(p.theta, { min: 0, max: 360, step: 1, ariaLabel: 'angle between m and B (degrees)', onInput: (v) => { p.theta = v; lab.textContent = `θ between m and B: ${v}°`; this.compute(); shell.updateStageView(); shell.refreshStatus(); clearTimeout(this.urlT); this.urlT = setTimeout(() => shell.syncUrl(), 300); } }); box.append(lab, sl);
       box.appendChild(ui.el('p', 'hint', 'The two sides perpendicular to B feel equal and opposite forces N I b B; they form a couple whose lever is a sin θ, so τ = N I a b B sin θ = m × B with m = N I A. The loop turns to align m with B; that is a galvanometer, and with a commutator a motor.'));
     }
-    box.appendChild(ui.el('h2', '', 'Numbers'));
-    this.resultsEl = ui.el('table', 'probe-table'); this.resultsEl.appendChild(document.createElement('tbody')); box.appendChild(this.resultsEl);
+    this.resultsEl = ui.numbers(this.shell, box, 'Numbers');
     const vr = ui.el('div', 'row'); vr.append(ui.button('Scene', () => { shell.setStageView('scene'); shell.syncUrl(); }, 'btn btn-small'), ui.button('Plots', () => { shell.setStageView('plots'); shell.syncUrl(); }, 'btn btn-small')); box.appendChild(vr);
     this.renderResults();
   },

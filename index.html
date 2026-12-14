@@ -49,7 +49,8 @@
 
     <div class="resizer" id="resize-right" title="Drag to resize"></div>
     <aside class="panel panel-right">
-      <section class="panel-section">
+      <section class="panel-section panel-numbers" id="numbers-host" hidden></section>
+      <section class="panel-section panel-layers">
         <h2>Layers</h2>
         <div id="layers" class="layer-list"></div>
         <div class="row">
@@ -64,7 +65,7 @@
         </div>
       </section>
 
-      <section class="panel-section">
+      <section class="panel-section panel-probe">
         <h2>Probe</h2>
         <div class="row row-probe">
           <label id="probe-xlabel">x (m) <input id="probe-x" type="text" inputmode="decimal" value="0"></label>
@@ -80,7 +81,7 @@
         </div>
       </section>
 
-      <section class="panel-section">
+      <section class="panel-section panel-export">
         <h2>Export</h2>
         <div class="row">
           <button id="export-png" class="btn btn-small">PNG snapshot</button>

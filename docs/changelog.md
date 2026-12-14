@@ -528,3 +528,30 @@ Independent cross-checks (brute-force integrals and Maxwell/boundary identities 
 - `bench/_x.mjs`, a screenshot helper, had been committed with the Oblique tab; it is gone from the series.
 
 Not changed, noted: the Γ-against-angle plot shows Re Γ (so labelled) past the critical angle, where Γ is complex; R = |Γ|² is the dashed curve. In the RC regime of a lossy line v_g > v_p (β ∝ √ω), which is correct and not an error of the plot.
+
+## Compact tab bar, numbers beside the plot, TDR (patch 9)
+1. Tab bar: compact by default, one row of topic chips and one strip with the tabs of the
+   active group. Hovering or focusing a chip previews its tabs; a tap holds the preview until
+   a tab is chosen; leaving the bar returns to the active group. "Show all tabs" restores the
+   full grid and is remembered per browser (localStorage `emf-tabbar`). Every tab button stays
+   in the DOM in both modes. At 1366 × 768 the bar went from 215 px to 72 px.
+2. Plot-only tabs (no field layers: Line waves, Smith chart, Lossy lines, Plane waves,
+   Antennas, Filters, Faraday, Charges in fields, Magnetic circuits) put their Numbers table
+   in the right-hand panel through `ui.numbers(shell, box, title)`, each row as a label with
+   its value underneath. The Export section, hidden on those tabs before, now shows.
+3. TDR, as a fifth view of Line waves. `core/tdr.js` runs up to four lossless sections by the
+   method of characteristics: each section a pair of delay lines with its delay rounded to the
+   time step, each node a small circuit (2V_inc behind Z per line), shunt C and shunt R at the
+   joints, R, open, short, series R–L, series R–C and R∥C loads (trapezoidal companion models),
+   and a step with a linear ramp of rise time t_r. The trace is read as V, ρ or apparent Z; a
+   click places a cursor reporting t, V, ρ, Z and the distance (t/2 walked through the
+   sections' velocities). The cable is drawn under the trace at the round-trip time of each
+   point. Hidden-fault mode: `tw_fault=<seed>` draws the cable deterministically (mulberry32),
+   so a locked link is the same puzzle for everyone. `loadZ` gained 'RpC' (R ∥ C).
+   Checks (`core/test/tdr.js`, 22): equal to the bounce sums sample for sample (Rs = 25,
+   RL = 150, error 7e-16); the 75 Ω section's echoes 0.2 and 0.008; the shunt-R fault's first
+   echo −Z/(Z + 2R) and its DC value; R–L, R–C and R∥C echoes against the exponentials (error
+   1.6e-3 at dt = 2 ps, first order in dt from where the step falls between samples: 8.7e-3,
+   3.1e-3, 1.6e-3, 7.9e-4 at 8, 4, 2, 1 ps); the shunt-C dip area −Z C V_inc/2; open, short, the
+   ramp; time → position through two velocities.
+

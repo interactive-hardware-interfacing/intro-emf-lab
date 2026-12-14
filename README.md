@@ -38,7 +38,7 @@ Waves, Tools.
 | Coupled coils | Two coaxial coils: M by the filament sum, k, the field line that grazes the second coil, M and k against offset, transformer action with an open or loaded secondary | Closed form (Maxwell filaments, Nagaoka) |
 | Eddy currents | A conductor in an AC coil: skin depth, induced currents, field phase, coil R + jωL vs frequency, animated cycle | Complex Gauss–Seidel for ψ = rA_φ (quasi-static) |
 | Transmission lines | C′, L′, Z₀, v of coax, twin-lead, parallel plates, with a numeric check | Closed form + Gauss–Seidel |
-| Line waves | A terminated line: Γ, VSWR, standing-wave envelopes with the forward and reflected waves animated, Z_in along the line, the step bounce diagram and V(z, t); Z₀ and v from the Transmission lines tab | Closed form (lossless line) |
+| Line waves | A terminated line: Γ, VSWR, standing-wave envelopes with the forward and reflected waves animated, Z_in along the line, the step bounce diagram and V(z, t); Z₀ and v from the Transmission lines tab. TDR view: a step into a cable of up to four sections with shunt C/R joints and R, R–L, R–C or R∥C loads, read as V, ρ or apparent Z with a time-to-distance cursor; a hidden-fault puzzle | Closed form (lossless line); method of characteristics for TDR |
 | Lossy lines | R′, L′, G′, C′ to γ = α + jβ and complex Z₀; attenuation; the distortionless condition; dispersion of v_p and v_g; the standing wave on a lossy terminated line and the power lost along it | Closed form |
 | Smith chart | The chart drawn live: Γ ↔ z, the SWR circle, moving toward the generator, admittance, quarter-wave and single-stub matching worked on the chart | Closed form |
 | Plane waves | The uniform plane wave in closed form: E and H along z animated, lossy media and skin depth, normal incidence on a second medium (Γ, τ, standing wave, decay), polarization | Closed form |
@@ -71,7 +71,7 @@ app/
   mirror.js             mirror a half-plane (r, z) grid into a full cross-section
   solverclient.js       promise wrapper around the worker for run-to-convergence tabs
   workers/relax-worker.js   the solvers off the main thread (cartesian, axisym, axisym-mag, axisym-eddy, fdtd)
-  tabs/                 one module per tab; tabs/index.js is the registry
+  tabs/                 one module per tab; tabs/index.js is the registry (tdr-view.js is the TDR view mixed into Line waves)
 core/                   em-core: the numerics, no DOM; a git subtree of github.com/interactive-hardware-interfacing/em-core (docs/em-core.md)
   constants.js          eps0, mu0
   grid.js               Float64 grid with bilinear sampling and gradients
@@ -85,6 +85,7 @@ core/                   em-core: the numerics, no DOM; a git subtree of github.c
   faraday.js            Φ(t), ε = −dΦ/dt, current, force/torque and power for the bar, loop, changing-B and generator settings
   lorentz.js            Boris pusher and particle tracer; cyclotron, E×B, selector, spectrometer, Hall, parallel wires, loop torque
   tline.js              waves on a lossless line: Γ, VSWR, Z_in, steady state with envelopes and instantaneous parts, step bounce diagram
+  tdr.js                time-domain reflectometry: cascaded lossless sections by the method of characteristics, shunt C/R joints, reactive loads, ramp source, time → position
   planewave.js          medium parameters (γ, η, δ, loss tangent), normal-incidence Fresnel, E and H along z, Poynting flux, polarization
   operators.js          2-D field library with closed-form div and curl; box flux and loop circulation; central differences
   coupled.js            coil turns, mutual inductance by the filament sum, Nagaoka/ring self-inductance, coupling, the transformer in phasors

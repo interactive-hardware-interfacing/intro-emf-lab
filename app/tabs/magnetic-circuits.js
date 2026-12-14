@@ -118,8 +118,7 @@ export default {
     row(pf('N', 'Turns N', 1, 1e5), pf('I', 'Current I (A)', 0, 1e4));
     const ind = shell.tabs.find((t) => t.id === 'inductors');
     box.appendChild(ui.el('p', 'hint', `The Inductors tab solves the fields of a real coil and core; this tab is the one-line model a designer uses first${ind?.results?.Lflux ? ` (that tab currently reads L = ${sci(ind.results.Lflux, 3)} H)` : ''}.`));
-    box.appendChild(ui.el('h2', '', 'Numbers'));
-    this.resultsEl = ui.el('table', 'probe-table'); this.resultsEl.appendChild(document.createElement('tbody')); box.appendChild(this.resultsEl);
+    this.resultsEl = ui.numbers(this.shell, box, 'Numbers');
     const vr = ui.el('div', 'row'); vr.append(ui.button('Circuit', () => { shell.setStageView('circuit'); shell.syncUrl(); }, 'btn btn-small'), ui.button('B vs NI', () => { shell.setStageView('sat'); shell.syncUrl(); }, 'btn btn-small'), ui.button('L vs gap', () => { shell.setStageView('gap'); shell.syncUrl(); }, 'btn btn-small')); box.appendChild(vr);
     this.renderResults();
   },

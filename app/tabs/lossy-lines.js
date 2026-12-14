@@ -85,8 +85,7 @@ export default {
     row(pf('Vs', 'V_s (V)', 0, 1e3), pf('Rs', 'R_s (Ω)', 0, 1e4)); row(pf('RL', 'R_L (Ω)', 0, 1e6), pf('XL', 'X_L (Ω)', -1e6, 1e6));
     const tl = shell.tabs.find((t) => t.id === 'transmission-lines');
     if (tl && tl.a !== undefined) box.appendChild(ui.button('Take L′ and C′ from the Transmission lines tab', () => { const g = lineParams(tl.params()); p.L = +(g.L * 1e9).toPrecision(5); p.C = +(g.C * 1e12).toPrecision(5); this.buildControls(); re(); }, 'btn btn-small'));
-    box.appendChild(ui.el('h2', '', 'Numbers'));
-    this.resultsEl = ui.el('table', 'probe-table'); this.resultsEl.appendChild(document.createElement('tbody')); box.appendChild(this.resultsEl);
+    this.resultsEl = ui.numbers(this.shell, box, 'Numbers');
     const vr = ui.el('div', 'row'); vr.append(ui.button('Along the line', () => { shell.setStageView('wave'); shell.syncUrl(); }, 'btn btn-small'), ui.button('Against frequency', () => { shell.setStageView('disp'); shell.syncUrl(); }, 'btn btn-small')); box.appendChild(vr);
     this.renderResults();
   },

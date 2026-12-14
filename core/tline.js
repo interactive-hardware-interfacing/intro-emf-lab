@@ -14,7 +14,7 @@ export const cabs = (a) => Math.hypot(a[0], a[1]);
 export const carg = (a) => Math.atan2(a[1], a[0]);
 export const cexp = (th) => [Math.cos(th), Math.sin(th)];
 
-/** Load impedance for the tab's load kinds at angular frequency w: 'R', 'open', 'short', 'matched', 'RL' (series), 'RC' (series). */
+/** Load impedance for the tab's load kinds at angular frequency w: 'R', 'open', 'short', 'matched', 'RL' (series), 'RC' (series), 'RpC' (R in parallel with C). */
 export function loadZ({ kind, R = 50, L = 0, C = 1e-9, Z0 = 50 }, w) {
   switch (kind) {
     case 'open': return [Infinity, 0];
@@ -22,6 +22,7 @@ export function loadZ({ kind, R = 50, L = 0, C = 1e-9, Z0 = 50 }, w) {
     case 'matched': return [Z0, 0];
     case 'RL': return [R, w * L];
     case 'RC': return [R, -1 / (w * C)];
+    case 'RpC': { const b = w * R * C, d = 1 + b * b; return [R / d, (-R * b) / d]; }
     default: return [R, 0];
   }
 }

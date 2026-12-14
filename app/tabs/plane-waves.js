@@ -204,8 +204,7 @@ export default {
     box.appendChild(ui.el('h2', '', 'Polarization'));
     row(pf('Ex', 'E_x amplitude', 0, 1e9), pf('Ey', 'E_y amplitude', 0, 1e9), pf('phi', 'phase of E_y relative to E_x, φ (°)', -180, 180));
     box.appendChild(ui.el('p', 'hint', 'φ = 0 or 180°: linear. Equal amplitudes and φ = ∓90°: circular (right/left-handed). Anything else: elliptical. The E/H plots use the x component; the Polarization view shows both.'));
-    box.appendChild(ui.el('h2', '', 'Numbers'));
-    this.resultsEl = ui.el('table', 'probe-table'); this.resultsEl.appendChild(document.createElement('tbody')); box.appendChild(this.resultsEl);
+    this.resultsEl = ui.numbers(this.shell, box, 'Numbers');
     const vr = ui.el('div', 'row'); vr.style.flexWrap = 'wrap';
     for (const [id, lab] of [['wave', 'E and H along z'], ['envelope', 'Amplitude along z'], ['polar', 'Polarization']]) vr.appendChild(ui.button(lab, () => { shell.setStageView(id); shell.syncUrl(); }, 'btn btn-small'));
     box.appendChild(vr);

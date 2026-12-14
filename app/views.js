@@ -20,7 +20,7 @@ import { Grid2D } from '../core/grid.js';
 import { drawScalarField } from '../core/render.js';
 import { ui, sci } from './shell.js';
 
-export function plotView(id, label, draw, { footer = false, controls } = {}) {
+export function plotView(id, label, draw, { footer = false, controls, onClick } = {}) {
   return {
     id, label, footer,
     mount(el) {
@@ -40,6 +40,8 @@ export function plotView(id, label, draw, { footer = false, controls } = {}) {
         },
       };
       if (controls) controls(ctl, inst);
+      // onClick(x, y, inst): CSS-pixel position on the plot, for cursors
+      if (onClick) { c.style.cursor = 'crosshair'; c.addEventListener('click', (e) => { const r = c.getBoundingClientRect(); onClick(e.clientX - r.left, e.clientY - r.top, inst); }); }
       new ResizeObserver(() => inst.update()).observe(body);
       return inst;
     },

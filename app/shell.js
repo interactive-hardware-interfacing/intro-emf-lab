@@ -51,18 +51,40 @@ export class Shell {
 
   // ---------------------------------------------------------------- tabs
 
+  /**
+   * The tab bar. Compact (default): one row of topic groups, and under it the tabs of one group:
+   * the active tab's group, or the group under the pointer / keyboard focus / last tapped, so
+   * every tab name is one hover away. Expanded: every group with all its tabs (the full grid).
+   * The choice is remembered per browser. Every tab button stays in the DOM in both modes.
+   */
   buildTabBar() {
     const nav = this.$('tabs');
     nav.innerHTML = '';
-    let groupEl = null, groupLabel = null;
+    let mode = 'compact';
+    try { mode = localStorage.getItem('emf-tabbar') === 'expanded' ? 'expanded' : 'compact'; } catch { /* storage blocked */ }
+    this.groupEls = new Map();
     for (const t of this.tabs) {
-      if (!groupEl || t.group !== groupLabel) {
-        groupLabel = t.group;
+      const g = t.group || '';
+      let groupEl = this.groupEls.get(g);
+      if (!groupEl) {
         groupEl = document.createElement('div');
         groupEl.className = 'tab-group';
-        groupEl.dataset.group = groupLabel || '';
-        if (groupLabel) { const l = document.createElement('span'); l.className = 'tab-group-label'; l.textContent = groupLabel; groupEl.appendChild(l); }
+        groupEl.dataset.group = g;
+        const l = document.createElement('button');
+        l.className = 'tab-group-label';
+        l.type = 'button';
+        l.textContent = g || 'Tabs';
+        l.title = `Show the ${g} tabs`;
+        l.addEventListener('mouseenter', () => this.showGroup(g));
+        l.addEventListener('focus', () => this.showGroup(g));
+        l.addEventListener('click', () => this.showGroup(g, { sticky: true }));
+        const list = document.createElement('div');
+        list.className = 'tab-group-tabs';
+        list.setAttribute('role', 'tablist');
+        list.setAttribute('aria-label', g);
+        groupEl.append(l, list);
         nav.appendChild(groupEl);
+        this.groupEls.set(g, groupEl);
       }
       const b = document.createElement('button');
       b.className = 'tab';
@@ -70,7 +92,33 @@ export class Shell {
       b.dataset.id = t.id;
       b.innerHTML = `${t.title}${t.available === false ? `<span class="phase">P${t.phase}</span>` : ''}`;
       b.addEventListener('click', () => { this.state = { tab: t.id }; this.selectTab(t.id, { push: true }); });
-      groupEl.appendChild(b);
+      groupEl.querySelector('.tab-group-tabs').appendChild(b);
+    }
+    const toggle = document.createElement('button');
+    toggle.className = 'tabs-mode btn btn-small btn-quiet';
+    toggle.type = 'button';
+    const setMode = (m) => {
+      mode = m;
+      nav.classList.toggle('tabs-compact', m === 'compact');
+      nav.classList.toggle('tabs-expanded', m === 'expanded');
+      toggle.textContent = m === 'compact' ? 'Show all tabs' : 'Compact';
+      toggle.title = m === 'compact' ? 'Show every group with all its tabs' : 'One row of groups, the current group\'s tabs underneath';
+      toggle.setAttribute('aria-pressed', String(m === 'expanded'));
+      try { localStorage.setItem('emf-tabbar', m); } catch { /* storage blocked */ }
+    };
+    toggle.addEventListener('click', () => setMode(mode === 'compact' ? 'expanded' : 'compact'));
+    nav.appendChild(toggle);
+    nav.addEventListener('mouseleave', () => { if (!this.stickyGroup) this.showGroup(this.tab?.group ?? ''); });
+    nav.addEventListener('focusout', (e) => { if (!nav.contains(e.relatedTarget) && !this.stickyGroup) this.showGroup(this.tab?.group ?? ''); });
+    setMode(mode);
+  }
+
+  /** Which group's tabs the compact bar shows. A tap (sticky) holds it until a tab is chosen. */
+  showGroup(g, { sticky = false } = {}) {
+    if (sticky) this.stickyGroup = g; else if (this.stickyGroup && g !== this.stickyGroup) this.stickyGroup = null;
+    for (const [name, el] of this.groupEls ?? []) {
+      el.classList.toggle('shown', name === g);
+      el.querySelector('.tab-group-label').setAttribute('aria-expanded', String(name === g));
     }
   }
 
@@ -104,6 +152,9 @@ export class Shell {
     if (this.tab && this.tab !== tab) this.probeLog = []; // a log belongs to one tab (its CSV is named after it)
     this.tab = tab;
     for (const b of this.$('tabs').querySelectorAll('.tab')) b.setAttribute('aria-selected', String(b.dataset.id === tab.id));
+    for (const [name, el] of this.groupEls ?? []) el.classList.toggle('active', name === (tab.group ?? ''));
+    this.stickyGroup = null;
+    this.showGroup(tab.group ?? '');
     document.title = `${tab.title} · Intro EMF Lab`;
     this.$('foot-phase').textContent = tab.available === false ? 'This tab is not finished yet.' : '';
 
@@ -160,6 +211,7 @@ export class Shell {
 
     this.buildLayerPanel();
     document.querySelector('.panel-right').classList.toggle('panel-empty', !(tab.layers?.length));
+    const nh = this.$('numbers-host'); nh.innerHTML = ''; nh.hidden = true;
     this.controlsEl.innerHTML = '';
     tab.init?.(this);
     this.buildStageViews();
@@ -748,6 +800,22 @@ export const ui = {
     if (cls) e.className = cls;
     if (text !== undefined) e.textContent = text;
     return e;
+  },
+  /**
+   * The tab's results table under a heading. On a tab with no field layers the right-hand panel
+   * has nothing else to show, so the table goes there (next to the plot); otherwise it goes in
+   * the control panel. Safe to call again when a tab rebuilds its controls.
+   */
+  numbers(shell, box, title = 'Numbers') {
+    const t = document.createElement('table');
+    t.className = 'probe-table';
+    t.appendChild(document.createElement('tbody'));
+    const h = document.createElement('h2');
+    h.textContent = title;
+    const host = document.getElementById('numbers-host');
+    if (host && !(shell.tab?.layers?.length)) { host.innerHTML = ''; host.hidden = false; host.append(h, t); }
+    else box.append(h, t);
+    return t;
   },
   /** A one-line lead with a link to the tab's section on the About page. */
   lead(shell, text) {

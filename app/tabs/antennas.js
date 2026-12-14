@@ -98,8 +98,7 @@ export default {
       row(pf('d', 'Spacing d (wavelengths, along x)', 0, 3), pf('delta', 'Phase of element 2 relative to 1, δ (degrees)', -180, 180));
       box.appendChild(ui.el('p', 'hint', 'Pattern multiplication: total = (element pattern) × (array factor). The array factor only knows the geometry and the phasing; it is the same for any kind of element.'));
     }
-    box.appendChild(ui.el('h2', '', 'Numbers'));
-    this.resultsEl = ui.el('table', 'probe-table'); this.resultsEl.appendChild(document.createElement('tbody')); box.appendChild(this.resultsEl);
+    this.resultsEl = ui.numbers(this.shell, box, 'Numbers');
     const vr = ui.el('div', 'row'); vr.append(ui.button('Pattern cuts', () => { shell.setStageView('polar'); shell.syncUrl(); }, 'btn btn-small'), ui.button('Against length', () => { shell.setStageView('length'); shell.syncUrl(); }, 'btn btn-small'), ui.button('Array factor', () => { shell.setStageView('af'); shell.syncUrl(); }, 'btn btn-small')); box.appendChild(vr);
     this.renderResults();
   },

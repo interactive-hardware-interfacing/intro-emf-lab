@@ -15,6 +15,7 @@ export function tlineChecks(check) {
   check('tline return loss: |Γ| = 1/3 → 9.54 dB', returnLossDb(gamma([100, 0], Z0)), 9.542, 1e-3);
   check('tline loadZ: RL series', loadZ({ kind: 'RL', R: 25, L: 4e-9 }, w)[1], w * 4e-9, 1e-15);
   check('tline loadZ: RC series is capacitive', loadZ({ kind: 'RC', R: 25, C: 2e-12 }, w)[1] < 0 ? 1 : 0, 1, 0);
+  check('tline loadZ: R ∥ C at ωRC = 1 is R(1 − j)/2', loadZ({ kind: 'RpC', R: 100, C: 1 / (w * 100) }, w)[1], -50, 1e-12);
   check('tline Z_in: quarter-wave transformer Z0²/ZL', zin([100, 0], Z0, beta, lam / 4)[0], 25, 1e-9);
   check('tline Z_in: half-wave repeats the load', zin([100, 0], Z0, beta, lam / 2)[0], 100, 1e-9);
   check('tline Z_in: shorted λ/8 stub is +jZ0', zin([0, 0], Z0, beta, lam / 8)[1], 50, 1e-9);

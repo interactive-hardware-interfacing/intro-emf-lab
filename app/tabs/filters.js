@@ -274,8 +274,7 @@ export default {
 
     if (p.circuit === 'rlc') { box.appendChild(ui.el('h2', '', 'Real capacitor')); const r4 = ui.el('div', 'row'); r4.append(pf('esr', 'ESR (mΩ)', 1e-3, 1e6), pf('esl', 'ESL (nH)', 1e-4, 1e6)); box.appendChild(r4); box.appendChild(ui.el('p', 'hint', 'The part itself is a series RLC: f_SR = 1/2π√(ESL·C). The "Real capacitor |Z|" view draws it for the C above.')); }
 
-    box.appendChild(ui.el('h2', '', 'Numbers'));
-    this.resultsEl = ui.el('table', 'probe-table'); this.resultsEl.appendChild(document.createElement('tbody')); box.appendChild(this.resultsEl);
+    this.resultsEl = ui.numbers(this.shell, box, 'Numbers');
     const vr = ui.el('div', 'row'); vr.style.flexWrap = 'wrap';
     for (const [id, lab] of [['bode', 'Bode plot'], ['time', 'Waveforms'], ['step', 'Step response'], ['zcap', 'Real capacitor']]) vr.appendChild(ui.button(lab, () => { shell.setStageView(id); shell.syncUrl(); }, 'btn btn-small'));
     box.appendChild(vr);

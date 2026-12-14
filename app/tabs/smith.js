@@ -130,8 +130,7 @@ export default {
     box.appendChild(ui.range(p.d, { min: 0, max: 0.5, step: 0.001, ariaLabel: 'distance from the load (wavelengths)', onInput: (v) => { p.d = v; lab.textContent = `d = ${p.d.toFixed(3)} λ toward the generator`; shell.recompute(); shell.updateStageView(); }, onChange: () => shell.syncUrl() }));
     box.appendChild(ui.el('h2', '', 'Matching'));
     box.appendChild(ui.field('Show', ui.select([['none', 'nothing extra'], ['stub', 'single shunt stub'], ['qw', 'quarter-wave transformer']], this.show, (v) => { this.show = v; re(); })));
-    box.appendChild(ui.el('h2', '', 'Numbers'));
-    this.resultsEl = ui.el('table', 'probe-table'); this.resultsEl.appendChild(document.createElement('tbody')); box.appendChild(this.resultsEl);
+    this.resultsEl = ui.numbers(this.shell, box, 'Numbers');
     const vr = ui.el('div', 'row'); vr.append(ui.button('Chart', () => { shell.setStageView('chart'); shell.syncUrl(); }, 'btn btn-small'), ui.button('z_in along the line', () => { shell.setStageView('along'); shell.syncUrl(); }, 'btn btn-small')); box.appendChild(vr);
     this.renderResults();
   },

@@ -284,8 +284,7 @@ export default {
       row(pf('B', 'B (T)', -5, 5), pf('rpm', 'Rotation speed (rpm)', 1, 1e5)); row(pf('w', 'Loop width (mm)', 5, 2000), pf('h', 'Loop height (mm)', 5, 2000)); row(pf('N', 'Turns N', 1, 1e5), pf('R', 'Load resistance R (Ω)', 1e-3, 1e6)); row(pf('theta0', 'Angle at t = 0 (°)', -180, 180));
       box.appendChild(ui.el('p', 'hint', 'Φ = N B A cos ωt, so ε = N B A ω sin ωt: a sinusoid at the rotation frequency with peak N B A ω. The current through the load makes a torque N I A B sin ωt that opposes the rotation, and τω equals ε²/R at every instant: the mechanical work in is the electrical energy out.'));
     }
-    box.appendChild(ui.el('h2', '', 'Now (at the current time)'));
-    this.resultsEl = ui.el('table', 'probe-table'); this.resultsEl.appendChild(document.createElement('tbody')); box.appendChild(this.resultsEl);
+    this.resultsEl = ui.numbers(this.shell, box, 'Now (at the current time)');
     const vr = ui.el('div', 'row'); vr.append(ui.button('Scene', () => { shell.setStageView('scene'); shell.syncUrl(); }, 'btn btn-small'), ui.button('Plots', () => { shell.setStageView('plots'); shell.syncUrl(); }, 'btn btn-small')); box.appendChild(vr);
     box.appendChild(ui.el('p', 'hint', 'Play, pause and scrub the time under the picture. The animation loops over one pass (or two periods).'));
     this.renderResults();

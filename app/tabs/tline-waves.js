@@ -10,9 +10,10 @@ import { lineParams } from './transmission-lines.js';
 import { getNum } from '../state.js';
 import { ui, sci } from '../shell.js';
 import { plotView } from '../views.js';
+import { tdrMixin, TDR_PRESETS } from './tdr-view.js';
 
 const C0 = 1 / Math.sqrt(MU0 * EPS0);
-const LOADS = [['R', 'resistor R'], ['matched', 'matched (R = Z₀)'], ['open', 'open circuit'], ['short', 'short circuit'], ['RL', 'R in series with L'], ['RC', 'R in series with C']];
+const LOADS = [['R', 'resistor R'], ['matched', 'matched (R = Z₀)'], ['open', 'open circuit'], ['short', 'short circuit'], ['RL', 'R in series with L'], ['RC', 'R in series with C'], ['RpC', 'R in parallel with C']];
 const PRESETS = [
   { label: 'Matched: no reflection', p: { load: 'R', RL: 50 } },
   { label: 'Open end (Γ = +1)', p: { load: 'open' } },
@@ -24,18 +25,18 @@ const PRESETS = [
   { label: 'Step into an open line', p: { Rs: 50, load: 'open' }, view: 'transient' },
 ];
 
-export default {
+const tab = {
   id: 'tline-waves',
   title: 'Line waves',
   phase: 7,
   available: true,
   hideField: true,
-  summary: 'Waves on a terminated line: Γ, VSWR, standing waves animated, Z_in along the line, the step bounce diagram and V(z, t).',
+  summary: 'Waves on a terminated line: Γ, VSWR, standing waves animated, Z_in along the line, the step bounce diagram and V(z, t), and TDR on a cable of several sections.',
   extent: [0, 1, 0, 1],
   axes: ['x', 'y'],
   layers: [],
 
-  pDefaults: { Z0: 50, vc: 0.667, f: 1e9, len: 0.37, Vs: 2, Rs: 50, load: 'R', RL: 100, Lload: 4, Cload: 2, tp: 0 }, // Ω, v/c, Hz, length in wavelengths, V, Ω, —, Ω, nH, pF, pulse width in delays (0 = step)
+  pDefaults: { Z0: 50, vc: 0.667, f: 1e9, len: 0.37, Vs: 2, Rs: 50, load: 'R', RL: 100, Lload: 4, Cload: 2, tp: 0, sec: '50,0.667,2', jt: '', tr: 100, fault: 0, rev: 0, y: 'V', cur: 0 }, // TDR: sections 'Z,v/c,len;…', joints 'none|C:pF|R:Ω;…', rise time ps, hidden-fault seed, revealed, trace reading, cursor ns. Ω, v/c, Hz, length in wavelengths, V, Ω, —, Ω, nH, pF, pulse width in delays (0 = step)
 
   init(shell) {
     this.shell = shell;
@@ -50,6 +51,7 @@ export default {
       plotView('impedance', 'Z_in along the line', (ctx, w, h) => this.drawImpedance(ctx, w, h)),
       plotView('bounce', 'Bounce diagram', (ctx, w, h) => this.drawBounce(ctx, w, h)),
       plotView('transient', 'Step: V(z, t)', (ctx, w, h) => this.drawTransient(ctx, w, h), { controls: (ctl, inst) => this.timeControls(ctl, inst, 'tr') }),
+      plotView('tdr', 'TDR', (ctx, w, h) => { this.drawTdr(ctx, w, h); this.renderResults(); }, { controls: (ctl, inst) => this.tdrControls(ctl, inst), onClick: (x, y) => this.tdrClick(x, y) }),
     ];
     this.buildControls();
   },
@@ -186,6 +188,7 @@ export default {
   probe() { return []; },
   getState() { const s = { t: +this.t.toPrecision(4), spd: +this.speed.toPrecision(3) }; for (const [k, v] of Object.entries(this.p)) s[`tw_${k}`] = v; if (this.src) s.tw_src = this.src; return s; },
   csv() {
+    if (this.shell?.stageView === 'tdr') return this.tdrCsv();
     if (!this.res) this.compute();
     const r = this.res, lines = ['d_m,Vmag_V,Imag_A,ReZin_ohm,ImZin_ohm'];
     for (let k = 0; k <= 400; k++) { const d = (r.L.l * k) / 400, z = zin(r.ZL, this.p.Z0, r.L.beta, d); lines.push(`${d},${cabs(r.ss.V(d))},${cabs(r.ss.I(d))},${z[0]},${z[1]}`); }
@@ -225,10 +228,10 @@ export default {
     box.appendChild(ui.el('p', 'hint', 'Γ_L = (Z_L − Z₀)/(Z_L + Z₀): 0 when matched, +1 open, −1 short; a reactive load gives a complex Γ with |Γ| = 1 only if it is purely reactive. The step transient uses the resistive part of the load (open and short included).'));
     box.appendChild(ui.el('h2', '', 'Step transient'));
     row(pf('tp', 'Pulse width (one-way delays; 0 = step)', 0, 20));
-    box.appendChild(ui.el('h2', '', 'Numbers'));
-    this.resultsEl = ui.el('table', 'probe-table'); this.resultsEl.appendChild(document.createElement('tbody')); box.appendChild(this.resultsEl);
+    this.buildTdrControls(box, re, (pr) => { Object.assign(this.p, this.pDefaults, pr.p); this.t = 0; shell.setStageView('tdr'); re(); shell.syncUrl(); }, TDR_PRESETS);
+    this.resultsEl = ui.numbers(this.shell, box, 'Numbers');
     const vr = ui.el('div', 'row'); vr.style.flexWrap = 'wrap';
-    for (const [id, lab] of [['standing', 'Standing wave'], ['impedance', 'Z_in'], ['bounce', 'Bounce diagram'], ['transient', 'V(z, t)']]) vr.appendChild(ui.button(lab, () => { shell.setStageView(id); shell.syncUrl(); }, 'btn btn-small'));
+    for (const [id, lab] of [['standing', 'Standing wave'], ['impedance', 'Z_in'], ['bounce', 'Bounce diagram'], ['transient', 'V(z, t)'], ['tdr', 'TDR']]) vr.appendChild(ui.button(lab, () => { shell.setStageView(id); shell.syncUrl(); }, 'btn btn-small'));
     box.appendChild(vr);
     this.renderResults();
   },
@@ -237,6 +240,7 @@ export default {
     if (!this.resultsEl || !this.res) return;
     const r = this.res, p = this.p, tb = this.resultsEl.tBodies[0]; tb.innerHTML = '';
     const row = (a, b) => { const tr = document.createElement('tr'); tr.innerHTML = `<td>${a}</td><td>${b}</td>`; tb.appendChild(tr); };
+    if (this.shell?.stageView === 'tdr') { this.tdrRows(row); return; }
     row('wavelength λ = v/f, line length', `${sci(r.L.lam, 4)} m, ${sci(r.L.l, 4)} m (${p.len} λ)`);
     row('Z_L at f', fmtZ(r.ZL)); row('Γ_L = (Z_L − Z₀)/(Z_L + Z₀)', `${cabs(r.ss.GL).toFixed(4)} ∠ ${((carg(r.ss.GL) * 180) / PI).toFixed(2)}°`);
     row('VSWR = (1 + |Γ|)/(1 − |Γ|)', Number.isFinite(r.ss.vswr) ? r.ss.vswr.toFixed(4) : '∞'); row('return loss −20 log|Γ|', Number.isFinite(r.rl) ? `${r.rl.toFixed(2)} dB` : '∞ (no reflection)');
@@ -247,5 +251,7 @@ export default {
     row('step: V₁⁺ = V_s Z₀/(R_s + Z₀)', `${sci(r.su.V1, 4)} V`); row('step: Γ_s, Γ_L (resistive)', `${r.su.Gs.toFixed(4)}, ${r.su.GL.toFixed(4)}`); row('step: one-way delay T = l/v', `${sci(r.su.T, 4)} s`); row('step: final V_s R_L/(R_s + R_L)', Number.isFinite(r.su.Vfinal) ? `${sci(r.su.Vfinal, 4)} V` : '—');
   },
 };
+Object.assign(tab, tdrMixin);
+export default tab;
 
 function fmtZ(z) { if (!Number.isFinite(z[0])) return '∞'; const m = Math.hypot(z[0], z[1]) || 1, re = Math.abs(z[0]) < 1e-9 * m ? 0 : z[0], im = Math.abs(z[1]) < 1e-9 * m ? 0 : z[1]; return `${re.toPrecision(4)} ${im >= 0 ? '+' : '−'} j${Math.abs(im).toPrecision(4)} Ω`; }

@@ -166,9 +166,11 @@ export const EQUATIONS = {
       { title: 'Input impedance', tex: String.raw`Z_{in}(d) = Z_0\,\frac{Z_L + jZ_0\tan\beta d}{Z_0 + jZ_L\tan\beta d}, \qquad Z_{in}(\lambda/4) = \frac{Z_0^2}{Z_L}` },
       { title: 'Power', tex: String.raw`P_{L} = \frac{|V^{+}|^2}{2Z_0}\left(1 - |\Gamma_L|^2\right)` },
       { title: 'Step transient', tex: String.raw`V_1^{+} = \frac{V_s Z_0}{R_s + Z_0}, \qquad \Gamma_s = \frac{R_s - Z_0}{R_s + Z_0}, \qquad T = \frac{l}{v}` },
+      { title: 'TDR: reading the trace', tex: String.raw`\rho(t) = \frac{V(t)}{V_{inc}} - 1, \qquad Z = Z_1\,\frac{1+\rho}{1-\rho}, \qquad z = \frac{v\,t}{2}` },
+      { title: 'TDR: a joint and the lumped echoes', tex: String.raw`\rho_{12} = \frac{Z_2 - Z_1}{Z_2 + Z_1}, \quad \tau_{12} = 1 + \rho_{12}; \qquad \text{series } L:\ \tau = \frac{L}{Z + R}, \quad \text{shunt } C:\ \tau = \frac{Z}{2}\,C` },
     ],
     layers: {},
-    solver: { tex: String.raw`\beta = \frac{\omega}{v}, \qquad \lambda = \frac{v}{f}`, note: 'Lossless line, closed form. The transient sums the step waves of the bounce diagram.' },
+    solver: { tex: String.raw`\beta = \frac{\omega}{v}, \qquad \lambda = \frac{v}{f}; \qquad V_{node} = \frac{\sum_k 2V_k^{inc}/Z_k}{\sum_k 1/Z_k + G}, \quad V_k^{out} = V_{node} - V_k^{inc}`, note: 'Lossless line, closed form. The transient sums the step waves of the bounce diagram. TDR: the method of characteristics, each section a pair of delay lines with its delay rounded to the time step, each node a small circuit (lumped L and C by the trapezoidal rule); exact for resistive joints and loads.' },
   },
 
   'plane-waves': {
