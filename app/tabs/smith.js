@@ -121,7 +121,7 @@ export default {
     const pf = (key, label, min, max) => ui.field(label, ui.number(p[key], { min, max, onChange: (v) => { p[key] = v; re(); } }));
     const row = (...els) => { const r = ui.el('div', 'row'); r.append(...els); box.appendChild(r); };
     box.appendChild(ui.el('h2', '', 'Load'));
-    box.appendChild(ui.field('Preset', ui.select([['', '— choose —'], ...Object.keys(PRESETS).map((k) => [k, k])], '', (k) => { if (!PRESETS[k]) return; Object.assign(p, PRESETS[k]); this.buildControls(); re(); })));
+    box.appendChild(ui.field('Preset', ui.presetSelect(Object.keys(PRESETS).map((k) => [k, k]), (k) => ui.presetMatches(PRESETS[k], p), (k) => { Object.assign(p, PRESETS[k]); this.buildControls(); re(); })));
     row(pf('Z0', 'Z₀ (Ω)', 1, 1e4), pf('RL', 'R_L (Ω)', 0, 1e9), pf('XL', 'X_L (Ω, − capacitive)', -1e9, 1e9));
     const tl = shell.tabs.find((t) => t.id === 'tline-waves');
     if (tl?.results?.Zin) box.appendChild(ui.el('p', 'hint', 'The Line waves tab’s load and Z₀ can be typed here to see the same problem on the chart.'));

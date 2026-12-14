@@ -109,7 +109,7 @@ export default {
     const pf = (key, label, min, max, after = re) => ui.field(label, ui.number(p[key], { min, max, onChange: (v) => { p[key] = v; after(); } }));
     const row = (...els) => { const r = ui.el('div', 'row'); r.append(...els); box.appendChild(r); };
     box.appendChild(ui.el('h2', '', 'Guide'));
-    box.appendChild(ui.field('Standard size', ui.select([['', '— choose —'], ...Object.entries(STANDARD).map(([k, v]) => [k, v.label])], '', (k) => { if (!STANDARD[k]) return; p.a = +(STANDARD[k].a * 1e3).toFixed(3); p.b = +(STANDARD[k].b * 1e3).toFixed(3); re(); })));
+    box.appendChild(ui.field('Standard size', ui.presetSelect(Object.entries(STANDARD).map(([k, v]) => [k, v.label]), (k) => Math.abs(p.a - +(STANDARD[k].a * 1e3).toFixed(3)) < 1e-9 && Math.abs(p.b - +(STANDARD[k].b * 1e3).toFixed(3)) < 1e-9, (k) => { p.a = +(STANDARD[k].a * 1e3).toFixed(3); p.b = +(STANDARD[k].b * 1e3).toFixed(3); re(); })));
     row(pf('a', 'Width a (mm)', 1, 500), pf('b', 'Height b (mm)', 1, 500), pf('f', 'Frequency (GHz)', 0.01, 300));
     box.appendChild(ui.el('h2', '', 'Mode for the numbers'));
     row(ui.field('Type', ui.select([['TE', 'TE'], ['TM', 'TM']], this.kind, (v) => { this.kind = v; shell.recompute(); shell.syncUrl(); })), pf('m', 'm', 0, 6, () => { shell.recompute(); shell.syncUrl(); }), pf('n', 'n', 0, 6, () => { shell.recompute(); shell.syncUrl(); }));

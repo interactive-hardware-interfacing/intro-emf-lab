@@ -39,6 +39,12 @@ export class Shell {
     this.controlsEl = this.$('controls');
     this.stackEl = this.$('canvas-stack');
     this.statusEl = this.$('status');
+    // the overlay follows the displayed size (sharp text after a resize or a zoom)
+    let ovSize = '';
+    new ResizeObserver(() => {
+      const sz = `${this.stackEl.clientWidth}x${this.stackEl.clientHeight}x${window.devicePixelRatio}`;
+      if (sz !== ovSize && this.canvases?.get('_overlay') && this.view) { ovSize = sz; this.redrawOverlay(); }
+    }).observe(this.stackEl);
 
     this.buildTabBar();
     this.bindShared();
@@ -66,6 +72,17 @@ export class Shell {
     for (const t of this.tabs) {
       const g = t.group || '';
       let groupEl = this.groupEls.get(g);
+      if (!groupEl && !g) {
+        // stand-alone tabs (About): always visible, no group chip
+        groupEl = document.createElement('div');
+        groupEl.className = 'tab-group tab-group-solo';
+        groupEl.dataset.group = '';
+        const list = document.createElement('div');
+        list.className = 'tab-group-tabs';
+        groupEl.appendChild(list);
+        nav.appendChild(groupEl);
+        this.groupEls.set(g, groupEl);
+      }
       if (!groupEl) {
         groupEl = document.createElement('div');
         groupEl.className = 'tab-group';
@@ -75,9 +92,12 @@ export class Shell {
         l.type = 'button';
         l.textContent = g || 'Tabs';
         l.title = `Show the ${g} tabs`;
-        l.addEventListener('mouseenter', () => this.showGroup(g));
-        l.addEventListener('focus', () => this.showGroup(g));
-        l.addEventListener('click', () => this.showGroup(g, { sticky: true }));
+        // Hover previews a group only after the pointer rests on it (so crossing chips on the way
+        // to a tab does not switch the strip) and never while a group is held by a click.
+        l.addEventListener('mouseenter', () => { clearTimeout(this.groupTimer); clearTimeout(this.leaveTimer); if (!this.stickyGroup) this.groupTimer = setTimeout(() => this.showGroup(g), 250); });
+        l.addEventListener('mouseleave', () => clearTimeout(this.groupTimer));
+        l.addEventListener('keyup', (e) => { if (e.key === 'Tab') this.showGroup(g, { sticky: true }); });
+        l.addEventListener('click', () => { clearTimeout(this.groupTimer); this.showGroup(g, { sticky: true }); });
         const list = document.createElement('div');
         list.className = 'tab-group-tabs';
         list.setAttribute('role', 'tablist');
@@ -108,15 +128,22 @@ export class Shell {
     };
     toggle.addEventListener('click', () => setMode(mode === 'compact' ? 'expanded' : 'compact'));
     nav.appendChild(toggle);
-    nav.addEventListener('mouseleave', () => { if (!this.stickyGroup) this.showGroup(this.tab?.group ?? ''); });
-    nav.addEventListener('focusout', (e) => { if (!nav.contains(e.relatedTarget) && !this.stickyGroup) this.showGroup(this.tab?.group ?? ''); });
+    // Leaving the bar returns to the active group after a moment, unless a group is held.
+    nav.addEventListener('mouseenter', () => clearTimeout(this.leaveTimer));
+    nav.addEventListener('mouseleave', () => { clearTimeout(this.groupTimer); clearTimeout(this.leaveTimer); if (!this.stickyGroup) this.leaveTimer = setTimeout(() => { if (!nav.matches(':hover') && !this.stickyGroup) this.showGroup(this.tab?.group || this.lastGroup || this.tabs[0].group); }, 400); });
+    // (a focused tab that loses focus because its strip was hidden has no relatedTarget: not a move away)
+    nav.addEventListener('focusout', (e) => { if (e.relatedTarget && !nav.contains(e.relatedTarget)) { this.stickyGroup = null; this.showGroup(this.tab?.group || this.lastGroup || this.tabs[0].group); } });
+    // A held group is released by a click anywhere outside the bar, or Escape.
+    document.addEventListener('pointerdown', (e) => { if (this.stickyGroup && !nav.contains(e.target)) { this.stickyGroup = null; this.showGroup(this.tab?.group || this.lastGroup || this.tabs[0].group); } });
+    nav.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.stickyGroup) { this.stickyGroup = null; this.showGroup(this.tab?.group || this.lastGroup || this.tabs[0].group); } });
     setMode(mode);
   }
 
   /** Which group's tabs the compact bar shows. A tap (sticky) holds it until a tab is chosen. */
   showGroup(g, { sticky = false } = {}) {
-    if (sticky) this.stickyGroup = g; else if (this.stickyGroup && g !== this.stickyGroup) this.stickyGroup = null;
+    if (sticky) this.stickyGroup = g;
     for (const [name, el] of this.groupEls ?? []) {
+      if (!name) continue;
       el.classList.toggle('shown', name === g);
       el.querySelector('.tab-group-label').setAttribute('aria-expanded', String(name === g));
     }
@@ -152,9 +179,10 @@ export class Shell {
     if (this.tab && this.tab !== tab) this.probeLog = []; // a log belongs to one tab (its CSV is named after it)
     this.tab = tab;
     for (const b of this.$('tabs').querySelectorAll('.tab')) b.setAttribute('aria-selected', String(b.dataset.id === tab.id));
-    for (const [name, el] of this.groupEls ?? []) el.classList.toggle('active', name === (tab.group ?? ''));
+    for (const [name, el] of this.groupEls ?? []) if (name) el.classList.toggle('active', name === tab.group);
     this.stickyGroup = null;
-    this.showGroup(tab.group ?? '');
+    this.showGroup(tab.group || this.lastGroup || this.tabs[0].group);
+    if (tab.group) this.lastGroup = tab.group;
     document.title = `${tab.title} · Intro EMF Lab`;
     this.$('foot-phase').textContent = tab.available === false ? 'This tab is not finished yet.' : '';
 
@@ -450,8 +478,38 @@ export class Shell {
   /** Only the overlay (sources, geometry, probe marker): cheap, for pointer feedback. */
   redrawOverlay() {
     const ov = this.canvases.get('_overlay');
+    // The overlay carries text and thin lines, so it is drawn at the displayed resolution (CSS size ×
+    // devicePixelRatio) rather than the 640 px of the field layers; tabs still draw in view coordinates.
+    const vw = this.view.width, vh = this.view.height;
+    const k = Math.min(4, Math.max(1, ((ov.clientWidth || vw) * (window.devicePixelRatio || 1)) / vw));
+    const W = Math.round(vw * k), H = Math.round(vh * k);
+    if (ov.width !== W || ov.height !== H) { ov.width = W; ov.height = H; }
     const octx = ov.getContext('2d');
-    octx.clearRect(0, 0, ov.width, ov.height);
+    octx.setTransform(1, 0, 0, 1, 0, 0);
+    octx.clearRect(0, 0, W, H);
+    octx.setTransform(W / vw, 0, 0, H / vh, 0, 0);
+    // shadowBlur is in device pixels and ignores the transform: scale it so the halo behind
+    // labels looks as it did at 640 px
+    if (!octx.sbScaled) {
+      const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
+      Object.defineProperty(octx, 'shadowBlur', { get() { return d.get.call(this) / (this.sbK || 1); }, set(v) { d.set.call(this, v * (this.sbK || 1)); }, configurable: true });
+      // Labels drawn with a shadow (the tabs' halo convention) also get a crisp outline in the
+      // shadow's colour, so they read over arrows and pale colour maps.
+      const fill = CanvasRenderingContext2D.prototype.fillText;
+      octx.fillText = function (text, x, y, maxW) {
+        const sc = this.shadowColor;
+        if (this.shadowBlur > 0 && sc && !/^rgba\(0, 0, 0, 0\)$|transparent/.test(sc)) {
+          this.save();
+          this.shadowBlur = 0; this.shadowColor = 'transparent';
+          this.lineJoin = 'round'; this.lineWidth = 2.6; this.strokeStyle = sc;
+          if (maxW === undefined) this.strokeText(text, x, y); else this.strokeText(text, x, y, maxW);
+          this.restore();
+        }
+        return maxW === undefined ? fill.call(this, text, x, y) : fill.call(this, text, x, y, maxW);
+      };
+      octx.sbScaled = true;
+    }
+    octx.sbK = W / vw;
     if (this.tab.available !== false) {
       this.tab.drawOverlay?.(octx, this.view);
       if (this.probePt.every(Number.isFinite)) drawProbeMarker(octx, this.view, this.probePt[0], this.probePt[1]);
@@ -509,7 +567,24 @@ export class Shell {
     }
   }
 
+  /** Move the probe while the pointer is held: the readout and overlay only, once per frame. */
+  dragProbe(x, y) {
+    this.dragPt = [x, y];
+    if (this.dragFrame) return;
+    this.dragFrame = requestAnimationFrame(() => {
+      this.dragFrame = 0;
+      const [px, py] = this.dragPt;
+      this.probePt = [px, py];
+      this.$('probe-x').value = num(px);
+      this.$('probe-y').value = num(py);
+      this.updateProbe();
+      this.redrawOverlay();
+      this.refreshStatus();
+    });
+  }
+
   setProbe(x, y) {
+    if (this.dragFrame) { cancelAnimationFrame(this.dragFrame); this.dragFrame = 0; }
     this.probePt = [x, y];
     this.$('probe-x').value = num(x);
     this.$('probe-y').value = num(y);
@@ -540,12 +615,15 @@ export class Shell {
       const [x, y] = toWorld(e);
       dragging = true;
       consumed = !!this.tab.onPointer?.('down', x, y, e);
-      if (consumed) { this.stackEl.setPointerCapture(e.pointerId); e.preventDefault(); }
+      this.stackEl.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      if (!consumed && this.tab.probe) this.dragProbe(x, y);
     });
     this.stackEl.addEventListener('pointermove', (e) => {
       if (!dragging && !this.tab.onPointer) return;
       const [x, y] = toWorld(e);
       if (dragging && consumed) this.tab.onPointer?.('drag', x, y, e);
+      else if (dragging) this.dragProbe(x, y); // the probe follows a press-and-drag live
       else this.tab.onPointer?.('move', x, y, e);
     });
     this.stackEl.addEventListener('pointerup', (e) => {
@@ -669,10 +747,12 @@ export class Shell {
       out.width = viewCanvas.width; out.height = viewCanvas.height;
       ctx.drawImage(viewCanvas, 0, 0);
     } else {
-      out.width = this.view.width; out.height = this.view.height;
+      // at the overlay's resolution, so the labels stay sharp; the field layers are scaled up to it
+      const ov = this.canvases.get('_overlay');
+      out.width = ov?.width ?? this.view.width; out.height = ov?.height ?? this.view.height;
       ctx.fillStyle = '#111';
       ctx.fillRect(0, 0, out.width, out.height);
-      for (const c of this.stackEl.querySelectorAll('canvas')) if (!c.classList.contains('hidden')) ctx.drawImage(c, 0, 0);
+      for (const c of this.stackEl.querySelectorAll('canvas')) if (!c.classList.contains('hidden')) ctx.drawImage(c, 0, 0, out.width, out.height);
     }
     const a = document.createElement('a');
     a.href = out.toDataURL('image/png');
@@ -683,6 +763,7 @@ export class Shell {
   // ---------------------------------------------------------------- URL state
 
   syncUrl({ push = false } = {}) {
+    for (const sel of this.controlsEl.querySelectorAll('select[data-preset]')) sel._sync?.();
     const s = {
       tab: this.tab.id,
       color: this.colorLayer ?? 'none',
@@ -787,6 +868,23 @@ export const ui = {
     s.value = value;
     s.addEventListener('change', () => onChange?.(s.value));
     return s;
+  },
+  /**
+   * A preset drop-down that shows the preset the current values match (or "— choose —" once they
+   * no longer match any), rather than resetting after a pick. options: [[key, label]];
+   * isCurrent(key) says whether the tab's values equal that preset; onPick(key) applies it.
+   * The shell re-checks every preset select on each state change (syncUrl).
+   */
+  presetSelect(options, isCurrent, onPick) {
+    const s = ui.select([['', '— choose —'], ...options], '', (k) => { if (k) onPick(k); s._sync(); });
+    s.dataset.preset = '1';
+    s._sync = () => { const hit = options.find(([k]) => isCurrent(k)); s.value = hit ? hit[0] : ''; };
+    s._sync();
+    return s;
+  },
+  /** Whether every entry of a preset object equals the tab's parameter (numbers to 1e-9 relative). */
+  presetMatches(preset, p) {
+    return Object.entries(preset).every(([k, v]) => (typeof v === 'number' ? Math.abs(Number(p[k]) - v) <= 1e-9 * Math.max(1, Math.abs(v)) : p[k] === v));
   },
   button(text, onClick, cls = 'btn') {
     const b = document.createElement('button');

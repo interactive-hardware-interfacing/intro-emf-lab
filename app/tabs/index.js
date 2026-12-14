@@ -44,7 +44,9 @@ export const GROUPS = [
   { label: 'Magnetostatics', tabs: [magneticFields, ampere, solenoids, chargesInFields, inductors, magneticCircuits] },
   { label: 'Induction', tabs: [faraday, coupledCoils, eddy] },
   { label: 'Waves', tabs: [transmissionLines, tlineWaves, lossyLines, smith, planeWaves, oblique, waveguides, radiation, antennas, fdtd] },
-  { label: 'Tools', tabs: [vectorCalculus, operators, sandbox, about] },
+  { label: 'Tools', tabs: [vectorCalculus, operators, sandbox] },
+  // a group with no label is drawn as a stand-alone button at the end of the bar
+  { label: '', tabs: [about] },
 ];
 
 export const TABS = GROUPS.flatMap((g) => g.tabs.map((tab) => { tab.group = g.label; return tab; }));

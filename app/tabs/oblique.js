@@ -123,7 +123,7 @@ export default {
     const pf = (key, label, min, max, after = re) => ui.field(label, ui.number(p[key], { min, max, onChange: (v) => { p[key] = v; after(); } }));
     const row = (...els) => { const r = ui.el('div', 'row'); r.append(...els); box.appendChild(r); };
     box.appendChild(ui.el('h2', '', 'Presets'));
-    box.appendChild(ui.field('Preset', ui.select([['', '— choose —'], ...Object.keys(PRESETS).map((k) => [k, k])], '', (k) => { if (!PRESETS[k]) return; Object.assign(p, PRESETS[k]); re(); })));
+    box.appendChild(ui.field('Preset', ui.presetSelect(Object.keys(PRESETS).map((k) => [k, k]), (k) => ui.presetMatches(PRESETS[k], p), (k) => { Object.assign(p, PRESETS[k]); re(); })));
     box.appendChild(ui.el('h2', '', 'Media and angle'));
     row(pf('e1', 'εr of medium 1 (wave arrives here)', 1, 100), pf('e2', 'εr of medium 2', 1, 100));
     row(pf('th', 'Angle of incidence θi (degrees)', 0, 89.9, () => { shell.recompute(); shell.updateStageView(); shell.syncUrl(); }));

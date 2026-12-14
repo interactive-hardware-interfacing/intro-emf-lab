@@ -555,3 +555,23 @@ Not changed, noted: the Γ-against-angle plot shows Re Γ (so labelled) past the
    3.1e-3, 1.6e-3, 7.9e-4 at 8, 4, 2, 1 ps); the shunt-C dip area −Z C V_inc/2; open, short, the
    ramp; time → position through two velocities.
 
+
+## Widget fixes (patch 10)
+1. Preset drop-downs (Smith chart, Lossy lines, Magnetic circuits, Oblique incidence, the
+   antenna-array presets, the waveguide standard sizes) keep showing the chosen preset instead
+   of returning to "— choose —". `ui.presetSelect` selects whichever preset the current values
+   match and is re-checked on every state change, so editing a value afterwards shows
+   "— choose —" again rather than a name that is no longer true.
+2. About is a stand-alone button in the tab bar (a group with no label), out of Tools.
+3. The probe follows a press-and-drag live on every field tab (Div and curl's box and loop
+   included), once per animation frame; the URL is written when the button is released.
+4. The overlay canvas (labels, arrows of rays, markers) is drawn at the displayed resolution
+   (CSS size × devicePixelRatio, up to 4× the 640 px field layers) and follows resizes, so its
+   text is sharp; the PNG snapshot is taken at that resolution. Labels drawn with a shadow halo
+   also get a 2.6 px outline in the shadow colour, so they read over arrows and pale colour maps.
+5. Compact tab bar: after a tab was clicked, previewing another group hid the focused tab
+   button, the resulting focusout looked like "focus left the bar" and snapped the strip back,
+   so a group had to be clicked again. Focus loss without a new target is now ignored; a
+   clicked group is held until a tab is chosen, another group is clicked, Escape, or a click
+   outside the bar; hover previews wait 250 ms so crossing chips on the way to a tab does not
+   switch the strip; leaving the bar reverts after 400 ms only if the pointer really left.

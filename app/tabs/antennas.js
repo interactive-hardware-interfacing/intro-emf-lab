@@ -94,7 +94,7 @@ export default {
     box.appendChild(ui.el('p', 'hint', 'The current is the standing wave sin(k(L/2 − |z|)), a good model for a thin wire. The pattern is [cos(kL/2 cosθ) − cos(kL/2)]/sinθ; everything else is integrated from it.'));
     if (this.mode === 'array') {
       box.appendChild(ui.el('h2', '', 'Array'));
-      box.appendChild(ui.field('Preset', ui.select([['', '— choose —'], ...Object.keys(ARRAY_PRESETS).map((k) => [k, k])], '', (k) => { if (!ARRAY_PRESETS[k]) return; p.d = ARRAY_PRESETS[k].d; p.delta = Math.round((ARRAY_PRESETS[k].delta * 180) / PI); this.buildControls(); re(); })));
+      box.appendChild(ui.field('Preset', ui.presetSelect(Object.keys(ARRAY_PRESETS).map((k) => [k, k]), (k) => Math.abs(p.d - ARRAY_PRESETS[k].d) < 1e-9 && p.delta === Math.round((ARRAY_PRESETS[k].delta * 180) / PI), (k) => { p.d = ARRAY_PRESETS[k].d; p.delta = Math.round((ARRAY_PRESETS[k].delta * 180) / PI); this.buildControls(); re(); })));
       row(pf('d', 'Spacing d (wavelengths, along x)', 0, 3), pf('delta', 'Phase of element 2 relative to 1, δ (degrees)', -180, 180));
       box.appendChild(ui.el('p', 'hint', 'Pattern multiplication: total = (element pattern) × (array factor). The array factor only knows the geometry and the phasing; it is the same for any kind of element.'));
     }

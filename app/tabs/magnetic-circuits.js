@@ -109,7 +109,7 @@ export default {
     const pf = (key, label, min, max) => ui.field(label, ui.number(p[key], { min, max, onChange: (v) => { p[key] = v; re(); } }));
     const row = (...els) => { const r = ui.el('div', 'row'); r.append(...els); box.appendChild(r); };
     box.appendChild(ui.el('h2', '', 'Core'));
-    box.appendChild(ui.field('Preset', ui.select([['', '— choose —'], ...Object.keys(PRESETS).map((k) => [k, k])], '', (k) => { if (!PRESETS[k]) return; Object.assign(p, PRESETS[k]); this.buildControls(); re(); })));
+    box.appendChild(ui.field('Preset', ui.presetSelect(Object.keys(PRESETS).map((k) => [k, k]), (k) => ui.presetMatches(PRESETS[k], p), (k) => { Object.assign(p, PRESETS[k]); this.buildControls(); re(); })));
     row(pf('lc', 'Mean path in the iron l_c (mm)', 10, 5000), pf('g', 'Air gap g (mm)', 0, 50));
     row(pf('w', 'Section width (mm)', 1, 500), pf('d', 'Section depth (mm)', 1, 500));
     row(pf('muR', 'Core μ_r (initial if saturating)', 1, 1e5), pf('Bsat', 'B_sat (T; 0 = linear)', 0, 3));

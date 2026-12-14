@@ -78,7 +78,7 @@ export default {
     const pf = (key, label, min, max) => ui.field(label, ui.number(p[key], { min, max, onChange: (v) => { p[key] = v; re(); } }));
     const row = (...els) => { const r = ui.el('div', 'row'); r.append(...els); box.appendChild(r); };
     box.appendChild(ui.el('h2', '', 'Line'));
-    box.appendChild(ui.field('Preset', ui.select([['', '— choose —'], ...Object.keys(PRESETS).map((k) => [k, k])], '', (k) => { if (!PRESETS[k]) return; Object.assign(p, PRESETS[k]); this.buildControls(); re(); })));
+    box.appendChild(ui.field('Preset', ui.presetSelect(Object.keys(PRESETS).map((k) => [k, k]), (k) => ui.presetMatches(PRESETS[k], p), (k) => { Object.assign(p, PRESETS[k]); this.buildControls(); re(); })));
     row(pf('R', 'R′ (Ω/m)', 0, 1e3), pf('L', 'L′ (nH/m)', 0.01, 1e5)); row(pf('G', 'G′ (S/m)', 0, 10), pf('C', 'C′ (pF/m)', 0.01, 1e5));
     row(pf('f', 'Frequency (MHz)', 1e-4, 1e5), pf('len', 'Length (m)', 0.01, 1e5));
     box.appendChild(ui.el('h2', '', 'Source and load'));
